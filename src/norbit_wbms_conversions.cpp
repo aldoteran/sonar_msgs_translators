@@ -35,7 +35,7 @@ builtin_interfaces::msg::Time to_ros_time(double timestamp) {
 
 }  // namespace
 
-namespace norbit_marine_bridge {
+namespace sonar_msgs_translators {
 
 marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
     const norbit_wbms_interfaces::msg::Bathymetry &source,
@@ -180,5 +180,5 @@ marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
 }
 
 
-} // namespace norbit_marine_bridge
+} // namespace sonar_msgs_translators
 

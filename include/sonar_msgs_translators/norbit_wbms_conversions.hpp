@@ -9,7 +9,7 @@
 #include "marine_acoustic_msgs/msg/raw_sonar_image.hpp"
 #include "marine_acoustic_msgs/msg/detection_flag.hpp"
 
-namespace norbit_marine_bridge {
+namespace sonar_msgs_translators {
 
 // Converts a norbit_wbms_interfaces/Bathymetry message to its corresponding
 // marine_acoustic_msgs/SonarDetections message.
@@ -25,6 +25,6 @@ marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
     const norbit_wbms_interfaces::msg::WaterColumn &source,
     const std::string &frame_id);
 
-} // namespace norbit_marine_bridge
+} // namespace sonar_msgs_translators
 
 #endif // NORBIT_WBMS_CONVERSIONS_HPP_
