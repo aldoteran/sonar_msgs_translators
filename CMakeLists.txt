@@ -9,7 +9,51 @@ endif()
 find_package(ament_cmake REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
-# find_package(<dependency> REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(norbit_wbms_interfaces REQUIRED)
+find_package(marine_acoustic_msgs REQUIRED)
+find_package(builtin_interfaces REQUIRED)
+
+add_library(norbit_wbms_conversions SHARED
+  src/norbit_wbms_conversions.cpp
+)
+
+target_include_directories(norbit_wbms_conversions PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+  $<INSTALL_INTERFACE:include>
+)
+
+ament_target_dependencies(norbit_wbms_conversions
+  builtin_interfaces
+  norbit_wbms_interfaces
+  marine_acoustic_msgs
+)
+
+install(
+  DIRECTORY include/
+  DESTINATION include
+)
+
+# Install the library.
+install(
+  TARGETS norbit_wbms_conversions
+  EXPORT export_norbit_wbms_conversions
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+
+# Export library.
+ament_export_targets(
+  export_norbit_wbms_conversions
+  HAS_LIBRARY_TARGET
+)
+
+ament_export_dependencies(
+  builtin_interfaces
+  norbit_wbms_interfaces
+  marine_acoustic_msgs
+)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

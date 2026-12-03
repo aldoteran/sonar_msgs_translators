@@ -4,10 +4,15 @@
   <name>sonar_msgs_translators</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="me">aldo</maintainer>
+  <maintainer email="aldot@kth.se">aldo</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>rclcpp</depend>
+  <depend>builtin_interfaces</depend>
+  <depend>norbit_wbms_interfaces</depend>
+  <depend>marine_acoustic_msgs</depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>
