@@ -20,17 +20,21 @@ public:
     // Parameters
     frame_id_ =
       declare_parameter<std::string>("frame_id", "norbit_acoustic_frame");
+    const auto input_topic =
+      declare_parameter<std::string>("input_topic", "bathymetry");
+    const auto output_topic =
+      declare_parameter<std::string>("output_topic", "sonar_detections");
 
     // QoS
     const auto qos = rclcpp::SensorDataQoS();
 
     // Publishers
     sonar_detections_pub_ =
-      create_publisher<SonarDetections>("sonar_detections", qos);
+      create_publisher<SonarDetections>(output_topic, qos);
 
     // Subscribers
     bathymetry_sub_ = create_subscription<Bathymetry>(
-      "lolo/sensors/mbes/bathymetry", qos,
+      input_topic, qos,
       [this](Bathymetry::ConstSharedPtr msg) {bathymetry_callback(msg);});
 
     RCLCPP_INFO(

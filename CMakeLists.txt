@@ -48,6 +48,13 @@ ament_export_targets(
   HAS_LIBRARY_TARGET
 )
 
+ament_export_dependencies(
+  builtin_interfaces
+  norbit_wbms_interfaces
+  marine_acoustic_msgs
+)
+
+
 # ------------------ norbit watercolumn node -----------------
 add_executable(norbit_watercolumn_translator_node
   src/norbit_watercolumn_translator_node.cpp
@@ -86,11 +93,8 @@ install(TARGETS norbit_bathymetry_translator_node
   DESTINATION lib/${PROJECT_NAME}
 )
 
-
-ament_export_dependencies(
-  builtin_interfaces
-  norbit_wbms_interfaces
-  marine_acoustic_msgs
+install(DIRECTORY launch
+  DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)

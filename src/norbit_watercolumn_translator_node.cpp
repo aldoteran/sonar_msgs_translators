@@ -20,17 +20,21 @@ public:
     // Parameters
     frame_id_ =
       declare_parameter<std::string>("frame_id", "norbit_acoustic_frame");
+    const auto input_topic =
+      declare_parameter<std::string>("input_topic", "watercolumn");
+    const auto output_topic =
+      declare_parameter<std::string>("output_topic", "sonar_image_raw");
 
     // QoS
     const auto qos = rclcpp::SensorDataQoS();
 
     // Publishers
     raw_sonar_image_pub_ =
-      create_publisher<RawSonarImage>("sonar_image_raw", qos);
+      create_publisher<RawSonarImage>(output_topic, qos);
 
     // Subscribers
     watercolumn_sub_ = create_subscription<WaterColumn>(
-      "/lolo/sensors/fls/watercolumn", qos,
+      input_topic, qos,
       [this](WaterColumn::ConstSharedPtr msg) {watercolumn_callback(msg);});
 
     RCLCPP_INFO(

@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<launch>
+
+  <arg name="frame_id" default="acoustic_frame"/>
+  <arg name="input_topic" default="bathymetry"/>
+  <arg name="output_topic" default="sonar_detection"/>
+
+  <node pkg="sonar_msgs_translators" exec="norbit_bathymetry_translator_node"
+        name="norbit_bathymetry_translator" output="screen">
+    <param name="frame_id" value="$(var frame_id)"/>
+    <param name="input_topic" value="$(var input_topic)"/>
+    <param name="output_topic" value="$(var output_topic)"/>
+  </node>
+
+</launch>
