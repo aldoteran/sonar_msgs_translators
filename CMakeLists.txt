@@ -74,6 +74,21 @@ ament_export_dependencies(
 )
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_norbit_wbms_conversions
+    test/test_norbit_wbms_conversions.cpp
+  )
+  if(TARGET test_norbit_wbms_conversions)
+    target_link_libraries(test_norbit_wbms_conversions
+      norbit_wbms_conversions
+    )
+    ament_target_dependencies(test_norbit_wbms_conversions
+      builtin_interfaces
+      norbit_wbms_interfaces
+      marine_acoustic_msgs
+    )
+  endif()
+
   find_package(ament_lint_auto REQUIRED)
   # the following line skips the linter which checks for copyrights
   # comment the line when a copyright and license is added to all source files
