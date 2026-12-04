@@ -10,10 +10,12 @@
 #include <builtin_interfaces/msg/time.hpp>
 #include <marine_acoustic_msgs/msg/sonar_image_data.hpp>
 
-namespace {
+namespace
+{
 
 // Helper for translating norbit to ROS time.
-builtin_interfaces::msg::Time to_ros_time(double timestamp) {
+builtin_interfaces::msg::Time to_ros_time(double timestamp)
+{
   if (!std::isfinite(timestamp) || timestamp < 0.0) {
     throw std::invalid_argument("Invalid timestamp from Norbit msg.");
   }
@@ -35,13 +37,15 @@ builtin_interfaces::msg::Time to_ros_time(double timestamp) {
 
 }  // namespace
 
-namespace sonar_msgs_translators {
+namespace sonar_msgs_translators
+{
 
 marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
-    const norbit_wbms_interfaces::msg::Bathymetry &source,
-    const std::string &frame_id) {
+  const norbit_wbms_interfaces::msg::Bathymetry & source,
+  const std::string & frame_id)
+{
 
-  if(!std::isfinite(source.sample_rate) || source.sample_rate <= 0.0f){
+  if (!std::isfinite(source.sample_rate) || source.sample_rate <= 0.0f) {
     throw std::invalid_argument("Invalid bathymetry sample rate.");
   }
 
@@ -53,9 +57,9 @@ marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
   // sng_velocity to nan. Set to zero if unavailable!
   target.ping_info.frequency = source.tx_freq;
   target.ping_info.sound_speed =
-      std::isfinite(source.snd_velocity) && source.snd_velocity > 0.0f
-          ? source.snd_velocity
-          : 0.0f;
+    std::isfinite(source.snd_velocity) && source.snd_velocity > 0.0f ?
+    source.snd_velocity :
+    0.0f;
 
   // We'll use the number of beams to preallocate the arrays.
   const std::size_t n_beams = source.beams.size();
@@ -68,12 +72,13 @@ marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
   // Iterate through all beams (i.e. norbit_""/BathymetryBeam) and convert
   // measurements.
   target.flags.reserve(n_beams);
-  for (const auto &beam : source.beams) {
+  for (const auto & beam : source.beams) {
     // Norbit calculates ranges using sample number and sample rate as the
     // acoustic measurement, marine_acoustic_messages expects two-way travel
     // time.
-    target.two_way_travel_times.push_back(beam.sample_number /
-                                          source.sample_rate);
+    target.two_way_travel_times.push_back(
+      beam.sample_number /
+      source.sample_rate);
     target.tx_angles.push_back(source.tx_angle);
     target.rx_angles.push_back(beam.angle);
     target.intensities.push_back(beam.intensity);
@@ -84,8 +89,8 @@ marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
     const bool valid = (beam.quality_flag & quality_mask) == quality_mask;
     marine_acoustic_msgs::msg::DetectionFlag detection_flag;
     detection_flag.flag =
-        valid ? marine_acoustic_msgs::msg::DetectionFlag::DETECT_OK
-              : marine_acoustic_msgs::msg::DetectionFlag::DETECT_BAD_SONAR;
+      valid ? marine_acoustic_msgs::msg::DetectionFlag::DETECT_OK :
+      marine_acoustic_msgs::msg::DetectionFlag::DETECT_BAD_SONAR;
     target.flags.push_back(detection_flag);
   }
 
@@ -94,33 +99,34 @@ marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
 
 
 marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
-    const norbit_wbms_interfaces::msg::WaterColumn &source,
-    const std::string &frame_id){
-  
+  const norbit_wbms_interfaces::msg::WaterColumn & source,
+  const std::string & frame_id)
+{
+
   const std::size_t n_beams = source.num_beams;
   const std::size_t n_samples = source.num_samples;
 
   if (n_beams == 0 || n_samples == 0) {
     throw std::invalid_argument("Invalid watercolumn dimensions.");
   }
-  if (!std::isfinite(source.sample_rate) || source.sample_rate <=0.0f){
+  if (!std::isfinite(source.sample_rate) || source.sample_rate <= 0.0f) {
     throw std::invalid_argument("Invalid watercolumn sample rate.");
   }
-  if (source.watercolumn_beam_directions.size() != n_beams){
+  if (source.watercolumn_beam_directions.size() != n_beams) {
     throw std::invalid_argument("Invalid beam direction count.");
   }
 
   // Check for overflow (apparently "good practice" :P).
-  // Max number of samples per beam without overflowing when accounting for 
+  // Max number of samples per beam without overflowing when accounting for
   // the appended beam directions in the Norbit watercolumn data field.
   const std::size_t max_samples =
-      (std::numeric_limits<std::size_t>::max() - n_beams) / n_beams;
-  if (n_samples > max_samples){
+    (std::numeric_limits<std::size_t>::max() - n_beams) / n_beams;
+  if (n_samples > max_samples) {
     throw std::overflow_error("Watercolumn dimensions overflow.");
   }
 
   const std::size_t n_pixels = n_beams * n_samples;
-  const auto &pixels = source.watercolumn_raw.data;
+  const auto & pixels = source.watercolumn_raw.data;
   if (pixels.size() != n_pixels + n_beams) {
     throw std::invalid_argument("Unexpected watercolumn data size.");
   }
@@ -128,11 +134,11 @@ marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
   marine_acoustic_msgs::msg::RawSonarImage target;
   target.header.stamp = to_ros_time(source.time);
   target.header.frame_id = frame_id;
-  // Ping info. 
+  // Ping info.
   target.ping_info.sound_speed =
-      std::isfinite(source.snd_velocity) && source.snd_velocity > 0.0f
-          ? source.snd_velocity
-          : 0.0f;
+    std::isfinite(source.snd_velocity) && source.snd_velocity > 0.0f ?
+    source.snd_velocity :
+    0.0f;
   target.ping_info.frequency = source.tx_freq;
   // Sampling info.
   target.sample_rate = source.sample_rate;
@@ -140,12 +146,12 @@ marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
   // Preserve the signed first sample negative offset defined by the norbit
   // protocol.
   target.sample0 = source.t0;
-  
+
   // The norbits just report a single tx timestamp and steering angle per packet,
   // no per-beam transmission delays.
   target.tx_delays.assign(n_beams, 0.0f);
   target.tx_angles.assign(n_beams, source.tx_angle);
-  target.rx_angles = source.watercolumn_beam_directions; 
+  target.rx_angles = source.watercolumn_beam_directions;
 
   target.image.beam_count = source.num_beams;
   target.image.dtype = marine_acoustic_msgs::msg::SonarImageData::DTYPE_FLOAT32;
@@ -162,17 +168,17 @@ marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
   // Beam-mayor serialized image data, following message convention. TODO: is
   // there a betterway to do this?
   target.image.data.resize(n_pixels * bytes_per_pixel);
-  for (std::size_t beam = 0; beam < n_beams; ++beam){
-    for (std::size_t sample = 0; sample < n_samples; ++sample){
+  for (std::size_t beam = 0; beam < n_beams; ++beam) {
+    for (std::size_t sample = 0; sample < n_samples; ++sample) {
       const std::size_t src_index = sample * n_beams + beam;
       const std::size_t dst_index = (beam * n_samples + sample) * bytes_per_pixel;
-      
+
       uint32_t bits;
       std::memcpy(&bits, &pixels[src_index], sizeof(bits));
 
-      for (std::size_t byte = 0; byte < bytes_per_pixel; ++byte){
+      for (std::size_t byte = 0; byte < bytes_per_pixel; ++byte) {
         target.image.data[dst_index + byte] =
-            static_cast<uint8_t>((bits >> (8 * byte)) & 0xFF);
+          static_cast<uint8_t>((bits >> (8 * byte)) & 0xFF);
       }
     }
   }
@@ -182,4 +188,3 @@ marine_acoustic_msgs::msg::RawSonarImage to_raw_sonar_image(
 
 
 } // namespace sonar_msgs_translators
-
