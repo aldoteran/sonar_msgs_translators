@@ -14,6 +14,7 @@ find_package(norbit_wbms_interfaces REQUIRED)
 find_package(marine_acoustic_msgs REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 
+# ------------------ norbit conversions lib -----------------
 add_library(norbit_wbms_conversions SHARED
   src/norbit_wbms_conversions.cpp
 )
@@ -29,30 +30,11 @@ ament_target_dependencies(norbit_wbms_conversions
   marine_acoustic_msgs
 )
 
-add_executable(norbit_wbms_translator_node
-  src/norbit_wbms_translator_node.cpp
-)
-
-target_link_libraries(norbit_wbms_translator_node
-  norbit_wbms_conversions
-)
-
-ament_target_dependencies(norbit_wbms_translator_node
-  rclcpp
-  norbit_wbms_interfaces
-  marine_acoustic_msgs
-)
-
-install(TARGETS norbit_wbms_translator_node
-  DESTINATION lib/${PROJECT_NAME}
-)
-
 install(
   DIRECTORY include/
   DESTINATION include
 )
 
-# Install the library.
 install(
   TARGETS norbit_wbms_conversions
   EXPORT export_norbit_wbms_conversions
@@ -61,11 +43,49 @@ install(
   RUNTIME DESTINATION bin
 )
 
-# Export library.
 ament_export_targets(
   export_norbit_wbms_conversions
   HAS_LIBRARY_TARGET
 )
+
+# ------------------ norbit watercolumn node -----------------
+add_executable(norbit_watercolumn_translator_node
+  src/norbit_watercolumn_translator_node.cpp
+)
+
+target_link_libraries(norbit_watercolumn_translator_node
+  norbit_wbms_conversions
+)
+
+ament_target_dependencies(norbit_watercolumn_translator_node
+  rclcpp
+  norbit_wbms_interfaces
+  marine_acoustic_msgs
+)
+
+install(TARGETS norbit_watercolumn_translator_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+# ------------------ norbit bathymetry node -----------------
+add_executable(norbit_bathymetry_translator_node
+  src/norbit_bathymetry_translator_node.cpp
+)
+
+target_link_libraries(norbit_bathymetry_translator_node
+  norbit_wbms_conversions
+)
+
+ament_target_dependencies(norbit_bathymetry_translator_node
+  rclcpp
+  norbit_wbms_interfaces
+  marine_acoustic_msgs
+)
+
+install(TARGETS norbit_bathymetry_translator_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 
 ament_export_dependencies(
   builtin_interfaces
