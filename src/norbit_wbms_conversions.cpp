@@ -60,6 +60,7 @@ marine_acoustic_msgs::msg::SonarDetections to_sonar_detections(
   // We'll use the number of beams to preallocate the arrays.
   const std::size_t n_beams = source.beams.size();
   target.two_way_travel_times.reserve(n_beams);
+  target.tx_delays.assign(n_beams, 0.0f);
   target.tx_angles.reserve(n_beams);
   target.rx_angles.reserve(n_beams);
   target.intensities.reserve(n_beams);

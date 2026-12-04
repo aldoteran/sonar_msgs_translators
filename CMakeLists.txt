@@ -29,6 +29,24 @@ ament_target_dependencies(norbit_wbms_conversions
   marine_acoustic_msgs
 )
 
+add_executable(norbit_wbms_translator_node
+  src/norbit_wbms_translator_node.cpp
+)
+
+target_link_libraries(norbit_wbms_translator_node
+  norbit_wbms_conversions
+)
+
+ament_target_dependencies(norbit_wbms_translator_node
+  rclcpp
+  norbit_wbms_interfaces
+  marine_acoustic_msgs
+)
+
+install(TARGETS norbit_wbms_translator_node
+  DESTINATION lib/${PROJECT_NAME}
+)
+
 install(
   DIRECTORY include/
   DESTINATION include
